@@ -230,3 +230,23 @@ def test_keys_of_mixed_types() -> None:
 
     inflated = inflate(manifest, flattened, prefix="")
     assert inflated == OBJ
+
+
+@pytest.mark.parametrize(
+    "obj",
+    [
+        {1: "integer", "01": "string"},
+        {"01": "string", 1: "integer"},
+        {1: "integer", "+1": "plus"},
+        {0: "zero", "-0": "minus zero"},
+        {"outer": OrderedDict([(1, "integer"), ("01", "string")])},
+    ],
+)
+def test_keys_with_the_same_integer_value(obj: Dict[Any, Any]) -> None:
+    """
+    A string key such as "01" or "+1" is not the string representation of
+    the integer key 1, so it must not take over the value of that key.
+    """
+    manifest, flattened = flatten(obj=obj, prefix="")
+    inflated = inflate(manifest, flattened, prefix="")
+    assert inflated == obj
