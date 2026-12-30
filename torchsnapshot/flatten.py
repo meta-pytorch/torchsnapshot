@@ -183,11 +183,13 @@ def _populate_container(path: str, container: Any, values: Dict[str, Any]) -> No
         key_to_val: Dict[Union[str, int], Any] = {
             _decode(k): v for k, v in values.items()
         }
-        # If a string can represent an integer, make the integer represented by
-        # the string a candidate key in addition.
+        # If a string is the representation flatten() gives an integer key, make
+        # that integer a candidate key in addition. Other strings that int()
+        # accepts, such as "01" or "+1", never come from an integer key and
+        # must not take over the value of one.
         for key in list(values.keys()):
             key = _decode(key)
-            if _check_int(key):
+            if _check_int(key) and str(int(key)) == key:
                 key_to_val[int(key)] = values[key]
         # NOTE: only keys that appear in both `container` and `key_to_val` will
         # be present in the poplated container. The caller of `inflate()` is
